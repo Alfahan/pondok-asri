@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Apps;
 
-use App\Models\User;
-use Inertia\Inertia;
-use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
+use App\Models\Unit;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class UserController extends Controller
 {
@@ -17,14 +19,28 @@ class UserController extends Controller
      */
     public function index()
     {
-        //get users
-        $users = User::when(request()->q, function($users) {
-            $users = $users->where('name', 'like', '%'. request()->q . '%');
-        })->with('roles')->latest()->paginate(5);
+        $users = User::query()
+            ->with(['unit', 'roles'])
+            ->when(request()->q, function ($query, $q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('name', 'like', "%{$q}%")
+                        ->orWhere('username', 'like', "%{$q}%");
+                });
+            })
+            ->when(request()->role, function ($query, $role) {
+                $query->whereHas('roles', fn ($sub) => $sub->where('name', $role));
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
-        //return inertia
         return Inertia::render('Apps/Users/Index', [
-            'users' => $users
+            'users' => $users,
+            'roles' => config('perumahan.roles'),
+            'filters' => [
+                'q' => request()->q,
+                'role' => request()->role,
+            ],
         ]);
     }
 
@@ -35,12 +51,9 @@ class UserController extends Controller
      */
     public function create()
     {
-        //get roles
-        $roles = Role::all();
-
-        //return inertia
         return Inertia::render('Apps/Users/Create', [
-            'roles' => $roles
+            'roles' => config('perumahan.roles'),
+            'units' => $this->units(),
         ]);
     }
 
@@ -52,49 +65,46 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        /**
-         * Validate request
-         */
         $this->validate($request, [
-            'name'     => 'required',
-            'email'    => 'required|unique:users',
-            'password' => 'required|confirmed'
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:50|unique:users,username',
+            'password' => 'required|confirmed|min:6',
+            'role' => ['required', Rule::in(array_keys(config('perumahan.roles')))],
+            'is_active' => 'boolean',
+            'unit_id' => [
+                'nullable',
+                'exists:units,id',
+                Rule::unique('users', 'unit_id'),
+            ],
         ]);
 
-        /**
-         * Create user
-         */
         $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'password' => bcrypt($request->password)
+            'unit_id' => $request->role === 'warga' ? $request->unit_id : null,
+            'name' => $request->name,
+            'username' => $request->username,
+            'password' => Hash::make($request->password),
+            'is_active' => $request->boolean('is_active', true),
         ]);
 
-        //assign roles to user
-        $user->assignRole($request->roles);
+        $user->assignRole($request->role);
 
-        //redirect
-        return redirect()->route('apps.users.index');
+        return redirect()->route('apps.users.index')->with('success', 'Akun berhasil ditambahkan.');
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(User $user)
     {
-        //get user
-        $user = User::with('roles')->findOrFail($id);
+        $user->load(['unit', 'roles']);
 
-        //get roles
-        $roles = Role::all();
-
-        //return inertia
         return Inertia::render('Apps/Users/Edit', [
             'user' => $user,
-            'roles' => $roles
+            'roles' => config('perumahan.roles'),
+            'units' => $this->units(),
         ]);
     }
 
@@ -102,63 +112,69 @@ class UserController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
+     * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, User $user)
     {
-        // dd($user->id);
-        /**
-         * validate request
-         */
         $this->validate($request, [
-            'name'     => 'required',
-            'email'    => 'required|unique:users,email,'.$user->id,
-            'password' => 'nullable|confirmed'
+            'name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
+            'password' => 'nullable|confirmed|min:6',
+            'role' => ['required', Rule::in(array_keys(config('perumahan.roles')))],
+            'is_active' => 'boolean',
+            'unit_id' => [
+                'nullable',
+                'exists:units,id',
+                Rule::unique('users', 'unit_id')->ignore($user->id),
+            ],
         ]);
 
-        /**
-         * check password is empty
-         */
-        if($request->password == '') {
+        $data = [
+            'unit_id' => $request->role === 'warga' ? $request->unit_id : null,
+            'name' => $request->name,
+            'username' => $request->username,
+            'is_active' => $request->boolean('is_active'),
+        ];
 
-            $user->update([
-                'name'     => $request->name,
-                'email'    => $request->email
-            ]);
-
-        } else {
-
-            $user->update([
-                'name'     => $request->name,
-                'email'    => $request->email,
-                'password' => bcrypt($request->password)
-            ]);
-
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
         }
 
-        //assign roles to user
-        $user->syncRoles($request->roles);
+        $user->update($data);
+        $user->syncRoles([$request->role]);
 
-        //redirect
-        return redirect()->route('apps.users.index');
+        return redirect()->route('apps.users.index')->with('success', 'Akun berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      *
-     * @param  int  $id
+     * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(User $user)
     {
-        //find user
-        $user = User::findOrFail($id);
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
 
-        //delete user
         $user->delete();
 
-        //redirect
-        return redirect()->route('apps.users.index');
+        return redirect()->route('apps.users.index')->with('success', 'Akun berhasil dihapus.');
+    }
+
+    /**
+     * Daftar unit untuk pilihan form.
+     */
+    private function units()
+    {
+        return Unit::orderBy('blok')
+            ->orderBy('nomor')
+            ->get(['id', 'blok', 'nomor'])
+            ->map(fn (Unit $unit) => [
+                'id' => $unit->id,
+                'label' => $unit->label,
+            ]);
     }
 }

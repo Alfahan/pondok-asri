@@ -1,142 +1,309 @@
 <template>
     <ul class="c-sidebar-nav">
+        <!-- DASHBOARD -->
+        <li class="c-sidebar-nav-item">
+            <Link
+                class="c-sidebar-nav-link"
+                :class="{ active: $page.url.startsWith('/apps/dashboard') }"
+                href="/apps/dashboard"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-speedometer2"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"
+                    />
+                    <path
+                        fill-rule="evenodd"
+                        d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"
+                    />
+                </svg>
+                <span class="ms-2">Dashboard</span>
+            </Link>
+        </li>
+
+        <!-- MASTER DATA (ADMIN) -->
+        <template v-if="hasPermission(['units.view', 'users.view', 'funds.view'])">
+            <li class="c-sidebar-nav-title">MASTER DATA</li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/units"
+                    :class="{ active: $page.url.startsWith('/apps/units') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-house-door"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-4h3v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"
+                        />
+                    </svg>
+                    <span class="ms-2">Unit / Kavling</span>
+                </Link>
+            </li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/users"
+                    :class="{ active: $page.url.startsWith('/apps/users') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-people"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+                        />
+                    </svg>
+                    <span class="ms-2">Pengguna</span>
+                </Link>
+            </li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/funds"
+                    :class="{ active: $page.url.startsWith('/apps/funds') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-wallet2"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484L5.562 3zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-13z"
+                        />
+                        <path d="M11 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                    </svg>
+                    <span class="ms-2">Kas</span>
+                </Link>
+            </li>
+        </template>
+
+        <!-- KEUANGAN (BENDAHARA) -->
+        <template v-if="hasPermission(['dues_types.view', 'invoices.view', 'cash_categories.view', 'cash_transactions.view'])">
+            <li class="c-sidebar-nav-title">KEUANGAN</li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/dues_types"
+                    :class="{ active: $page.url.startsWith('/apps/dues_types') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-tags"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M3 2v4.586l7 7L14.586 9l-7-7H3zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586V2z"
+                        />
+                        <path
+                            d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1v5.086z"
+                        />
+                    </svg>
+                    <span class="ms-2">Jenis Iuran</span>
+                </Link>
+            </li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/invoices"
+                    :class="{ active: $page.url.startsWith('/apps/invoices') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-file-earmark-text"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"
+                        />
+                        <path
+                            d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"
+                        />
+                    </svg>
+                    <span class="ms-2">Tagihan</span>
+                </Link>
+            </li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/cash_categories"
+                    :class="{ active: $page.url.startsWith('/apps/cash_categories') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-grid"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"
+                        />
+                    </svg>
+                    <span class="ms-2">Kategori Kas</span>
+                </Link>
+            </li>
+
+            <li class="c-sidebar-nav-item">
+                <Link
+                    class="c-sidebar-nav-link"
+                    href="/apps/cash_transactions"
+                    :class="{ active: $page.url.startsWith('/apps/cash_transactions') }"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        class="bi bi-cash-stack"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M1 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1H1zm0 2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5z"
+                        />
+                        <path d="M8 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
+                    </svg>
+                    <span class="ms-2">Transaksi Kas</span>
+                </Link>
+            </li>
+        </template>
+
+        <!-- PEMBAYARAN -->
+        <li class="c-sidebar-nav-title">LAYANAN</li>
 
         <li class="c-sidebar-nav-item">
-            <Link class="c-sidebar-nav-link" v-if="hasAnyPermission(['dashboard.index'])" :class="{ 'active': $page.url.startsWith('/apps/dashboard') }" href="/apps/dashboard">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-speedometer2" viewBox="0 0 16 16">
-                <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z" />
-                <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z" />
-            </svg>
-            <span class="ms-2">Dashboard</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['suppliers.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/suppliers" :class="{ 'active': $page.url.startsWith('/apps/suppliers') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
-                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
-                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
-            </svg>
-            <span class="ms-2">Suppliers</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['customers.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/customers" :class="{ 'active': $page.url.startsWith('/apps/customers') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
-                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
-                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>
-            </svg>
-            <span class="ms-2">Customers</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['products.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/products" :class="{ 'active': $page.url.startsWith('/apps/products') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bag" viewBox="0 0 16 16">
-                <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z" />
-            </svg>
-            <span class="ms-2">Products</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-title" v-if="hasAnyPermission(['purchase_transactions.index']) || hasAnyPermission(['purchase_report.index'])">PURCHASE</li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['purchase_transactions.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/purchase_transactions" :class="{ 'active': $page.url.startsWith('/apps/purchase_transactions') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
-                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-            </svg>
-            <span class="ms-2">Purchase</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['purchase_report.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/purchase_report" :class="{ 'active': $page.url.startsWith('/apps/purchase_report') }">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
-                    <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z" />
+            <Link
+                class="c-sidebar-nav-link"
+                href="/apps/payments"
+                :class="{ active: $page.url.startsWith('/apps/payments') }"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-credit-card"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1H2zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z"
+                    />
+                    <path
+                        d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-1z"
+                    />
                 </svg>
-                <span class="ms-2">Report Purchase</span>
+                <span class="ms-2">Pembayaran</span>
             </Link>
         </li>
 
-        <li class="c-sidebar-nav-title" v-if="hasAnyPermission(['cost_transactions.index']) || hasAnyPermission(['cost_report.index'])">COST</li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['cost_transactions.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/cost_transactions" :class="{ 'active': $page.url.startsWith('/apps/cost_transactions') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
-                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-            </svg>
-            <span class="ms-2">Cost</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['cost_report.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/cost_report" :class="{ 'active': $page.url.startsWith('/apps/cost_report') }">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
-                    <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z" />
+        <li class="c-sidebar-nav-item">
+            <Link
+                class="c-sidebar-nav-link"
+                href="/apps/complaints"
+                :class="{ active: $page.url.startsWith('/apps/complaints') }"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-chat-left-text"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4.414A2 2 0 0 0 3 11.586l-2 2V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12.793a.5.5 0 0 0 .854.353l2.853-2.853A1 1 0 0 1 4.414 12H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"
+                    />
+                    <path
+                        d="M3 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM3 6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 6zm0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"
+                    />
                 </svg>
-                <span class="ms-2">Report Cost</span>
+                <span class="ms-2">Keluhan</span>
             </Link>
         </li>
 
-        <li class="c-sidebar-nav-title" v-if="hasAnyPermission(['transactions.index']) || hasAnyPermission(['sales.index']) || hasAnyPermission(['profits.index'])">TRANSACTION</li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['transactions.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/transactions" :class="{ 'active': $page.url.startsWith('/apps/transactions') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
-                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-            </svg>
-            <span class="ms-2">Transactions </span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['sales.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/sales" :class="{ 'active': $page.url.startsWith('/apps/sales') }">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
-                    <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5v12h-2V2h2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3z" />
+        <!-- BERITA -->
+        <li class="c-sidebar-nav-item">
+            <Link
+                class="c-sidebar-nav-link"
+                href="/apps/news"
+                :class="{ active: $page.url.startsWith('/apps/news') }"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-newspaper"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10.528c0 .3-.05.654-.238.972h.738a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 1 1 0v9a1.5 1.5 0 0 1-1.5 1.5H1.497A1.497 1.497 0 0 1 0 13.5v-11zM1.5 2a.5.5 0 0 0-.5.5v11c0 .277.225.498.497.5h11.006c.147-.139.217-.35.23-.5V2.5a.5.5 0 0 0-.5-.5H1.5z"
+                    />
+                    <path
+                        d="M2 4.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-3zm1 .5v2h3V5H3zm5 0a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-5 1a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1H3z"
+                    />
                 </svg>
-                <span class="ms-2">Report Sales </span>
+                <span class="ms-2">Berita</span>
             </Link>
         </li>
 
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['profits.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/profits" :class="{ 'active': $page.url.startsWith('/apps/profits') }">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-graph-up-arrow" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5Z" />
+        <li
+            class="c-sidebar-nav-item"
+            v-if="hasPermission('news.manage')"
+        >
+            <Link
+                class="c-sidebar-nav-link"
+                href="/apps/news/create"
+                :class="{ active: $page.url === '/apps/news/create' }"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-pencil-square"
+                    viewBox="0 0 16 16"
+                >
+                    <path
+                        d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.121l6.813-6.813z"
+                    />
+                    <path
+                        fill-rule="evenodd"
+                        d="M1 13.5V3a1 1 0 0 1 1-1h5.5a.5.5 0 0 1 0 1H2a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V8.5a.5.5 0 0 1 1 0V13a1 1 0 0 1-1 1H2a1 1 0 0 1-1-.5z"
+                    />
                 </svg>
-                <span class="ms-2">Report Profits </span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-title" v-if="hasAnyPermission(['roles.index']) || hasAnyPermission(['permissions.index']) || hasAnyPermission(['users.index'])">USER MANAGEMENT</li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['roles.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/roles" :class="{ 'active': $page.url.startsWith('/apps/roles') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shield-check" viewBox="0 0 16 16">
-                <path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453 7.159 7.159 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7.158 7.158 0 0 1-1.048-.625 11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 62.456 62.456 0 0 1 5.072.56z" />
-                <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z" />
-            </svg>
-            <span class="ms-2">Roles</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['permissions.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/permissions" :class="{ 'active': $page.url.startsWith('/apps/permissions') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-key" viewBox="0 0 16 16">
-                <path d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8zm4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.793-.793-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5z" />
-                <path d="M4 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
-            </svg>
-            <span class="ms-2">Permissions</span>
-            </Link>
-        </li>
-
-        <li class="c-sidebar-nav-item" v-if="hasAnyPermission(['users.index'])">
-            <Link class="c-sidebar-nav-link" href="/apps/users" :class="{ 'active': $page.url.startsWith('/apps/users') }">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">
-                <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
-            </svg>
-            <span class="ms-2">Users</span>
+                <span class="ms-2">Tulis Berita</span>
             </Link>
         </li>
 
@@ -145,16 +312,11 @@
 </template>
 
 <script>
-    //import Link
-    import { Link } from '@inertiajs/inertia-vue3';
+import { Link } from "@inertiajs/inertia-vue3";
 
-    export default {
-        components: {
-            Link
-        }
-    }
+export default {
+    components: {
+        Link,
+    },
+};
 </script>
-
-<style>
-
-</style>

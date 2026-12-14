@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Users - Lapakpos</title>
+        <title>Pengguna - Perumahan Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">
@@ -9,48 +9,122 @@
                     <div class="col-md-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
-                                <span class="font-weight-bold"><i class="fa fa-users"></i> USERS</span>
+                                <span class="font-weight-bold"
+                                    ><i class="fa fa-users me-1"></i> PENGGUNA</span
+                                >
                             </div>
                             <div class="card-body">
+                                <div v-if="$page.props.session.success" class="alert alert-success">
+                                    {{ $page.props.session.success }}
+                                </div>
+                                <div v-if="$page.props.session.error" class="alert alert-danger">
+                                    {{ $page.props.session.error }}
+                                </div>
+
                                 <form @submit.prevent="handleSearch">
                                     <div class="input-group mb-3">
-
-                                        <Link href="/apps/users/create" v-if="hasAnyPermission(['users.create'])" class="btn btn-primary input-group-text"> <i class="fa fa-plus-circle me-2"></i> NEW</Link>
-
-                                        <input type="text" v-model="search" class="form-control" placeholder="search by user name...">
-
-                                        <button class="btn btn-primary input-group-text" type="submit"> <i class="fa fa-search me-2"></i> SEARCH</button>
-
+                                        <Link
+                                            href="/apps/users/create"
+                                            class="btn btn-primary input-group-text"
+                                        >
+                                            <i class="fa fa-plus-circle me-2"></i> NEW
+                                        </Link>
+                                        <input
+                                            type="text"
+                                            v-model="search"
+                                            class="form-control"
+                                            placeholder="cari nama atau username..."
+                                        />
+                                        <select
+                                            v-model="role"
+                                            class="form-select"
+                                            style="max-width: 220px"
+                                        >
+                                            <option value="">Semua Role</option>
+                                            <option
+                                                v-for="(label, key) in roles"
+                                                :key="key"
+                                                :value="key"
+                                            >
+                                                {{ label }}
+                                            </option>
+                                        </select>
+                                        <button
+                                            class="btn btn-primary input-group-text"
+                                            type="submit"
+                                        >
+                                            <i class="fa fa-search me-2"></i> SEARCH
+                                        </button>
                                     </div>
                                 </form>
-<div class="table-responsive">
-                                <table class="table table-striped table-bordered table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Full Name</th>
-                                            <th scope="col">Email Address</th>
-                                            <th scope="col">Roles</th>
-                                            <th scope="col" style="width:20%" v-if="hasAnyPermission(['users.edit']) || hasAnyPermission(['users.delete'])">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(user, index) in users.data" :key="index">
-                                            <td>{{ user.name }}</td>
-                                            <td>{{ user.email }}</td>
-                                            <td>
-                                                <span v-for="(role, index) in user.roles" :key="index" class="badge badge-primary shadow border-0 ms-2 mb-2">
-                                                    {{ role.name }}
-                                                </span>
-                                            </td>
-                                            <td class="text-center" v-if="hasAnyPermission(['users.edit']) || hasAnyPermission(['users.delete'])">
-                                                <Link :href="`/apps/users/${user.id}/edit`" v-if="hasAnyPermission(['users.edit'])" class="btn btn-success btn-sm me-2"><i class="fa fa-pencil-alt me-1"></i> EDIT</Link>
-                                                <button @click.prevent="destroy(user.id)" v-if="hasAnyPermission(['users.delete'])" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i> DELETE</button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-</div>
-                                <Pagination :links="users.links" align="end"/>
+
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Nama</th>
+                                                <th scope="col">Username</th>
+                                                <th scope="col">Role</th>
+                                                <th scope="col">Unit</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col" style="width: 18%">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="user in users.data" :key="user.id">
+                                                <td>{{ user.name }}</td>
+                                                <td class="fw-bold">{{ user.username }}</td>
+                                                <td>
+                                                    <span
+                                                        class="badge"
+                                                        :class="roleBadge(user.role)"
+                                                        >{{ roles[user.role] || user.role }}</span
+                                                    >
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        user.unit
+                                                            ? user.unit.blok + "-" + user.unit.nomor
+                                                            : "-"
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        class="badge"
+                                                        :class="
+                                                            user.is_active
+                                                                ? 'bg-success'
+                                                                : 'bg-secondary'
+                                                        "
+                                                    >
+                                                        {{ user.is_active ? "Aktif" : "Nonaktif" }}
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <Link
+                                                        :href="`/apps/users/${user.id}/edit`"
+                                                        class="btn btn-success btn-sm me-2"
+                                                    >
+                                                        <i class="fa fa-pencil-alt me-1"></i> EDIT
+                                                    </Link>
+                                                    <button
+                                                        @click.prevent="destroy(user.id)"
+                                                        class="btn btn-danger btn-sm"
+                                                    >
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="!users.data.length">
+                                                <td colspan="6" class="text-center text-muted py-3">
+                                                    Belum ada data pengguna.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <Pagination :links="users.links" align="end" />
                             </div>
                         </div>
                     </div>
@@ -61,91 +135,77 @@
 </template>
 
 <script>
+import LayoutApp from "../../../Layouts/App.vue";
+import Pagination from "../../../Components/Pagination.vue";
+import { Head, Link } from "@inertiajs/inertia-vue3";
+import { ref } from "vue";
+import { Inertia } from "@inertiajs/inertia";
+import Swal from "sweetalert2";
 
-    //import layout
-    import LayoutApp from '../../../Layouts/App.vue';
+export default {
+    layout: LayoutApp,
 
-    //import component pagination
-    import Pagination from '../../../Components/Pagination.vue';
+    components: {
+        Head,
+        Link,
+        Pagination,
+    },
 
-    //import Heade and Link from Inertia
-    import { Head, Link  } from '@inertiajs/inertia-vue3';
+    props: {
+        users: Object,
+        roles: Object,
+        filters: Object,
+    },
 
-    // import ref from vue
-    import { ref } from 'vue';
+    setup() {
+        const params = new URL(document.location).searchParams;
+        const search = ref(params.get("q") || "");
+        const role = ref(params.get("role") || "");
 
-    // import inertia adapter
-    import { Inertia }  from '@inertiajs/inertia';
+        const handleSearch = () => {
+            Inertia.get("/apps/users", {
+                q: search.value,
+                role: role.value,
+            });
+        };
 
-    //import sweet alert2
-    import Swal from 'sweetalert2';
+        const destroy = (id) => {
+            Swal.fire({
+                title: "Hapus akun ini?",
+                text: "Akun yang dihapus tidak dapat dikembalikan.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Ya, hapus!",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Inertia.delete(`/apps/users/${id}`);
+                }
+            });
+        };
 
-    export default {
-        //layout
-        layout: LayoutApp,
+        return {
+            search,
+            role,
+            handleSearch,
+            destroy,
+        };
+    },
 
-        //register component
-        components: {
-            Head,
-            Link,
-            Pagination
+    methods: {
+        roleBadge(role) {
+            return (
+                {
+                    admin: "bg-dark",
+                    bendahara_lingkungan: "bg-primary",
+                    bendahara_dkm: "bg-info",
+                    warga: "bg-secondary",
+                }[role] || "bg-secondary"
+            );
         },
-
-        //props
-        props: {
-            users: Object,
-        },
-
-        setup() {
-
-             //define state search
-             const search = ref('' || (new URL(document.location)).searchParams.get('q'));
-
-            //define method search
-            const handleSearch = () => {
-                Inertia.get('/apps/users', {
-
-                    //send params "q" with value from state "search"
-                    q: search.value,
-                });
-            }
-
-             //method destroy
-             const destroy = (id) => {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You won't be able to revert this!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
-                })
-                .then((result) => {
-                    if (result.isConfirmed) {
-
-                        Inertia.delete(`/apps/users/${id}`);
-
-                        Swal.fire({
-                            title: 'Deleted!',
-                            text: 'User deleted successfully.',
-                            icon: 'success',
-                            timer: 2000,
-                            showConfirmButton: false,
-                        });
-                    }
-                })
-            }
-
-
-            //return
-            return {
-                search,
-                handleSearch,
-                destroy
-            }
-        }
-    }
+    },
+};
 </script>
 
 <style>
@@ -153,5 +213,4 @@
     overflow-x: auto;
     width: 100%;
 }
-
 </style>

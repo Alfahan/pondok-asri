@@ -3,25 +3,14 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Models\CostTransaction;
-use App\Models\Profit;
-use App\Models\Transaction;
-use App\Models\DirectProfit;
-use App\Models\DirectTransaction;
-use App\Models\KreditProfit;
-use App\Models\KreditTransaction;
-use App\Models\MandiriProfit;
-use App\Models\MandiriTransaction;
-use App\Models\Product;
-use App\Models\KiostaniProfit;
-use App\Models\KiostaniTransaction;
-use App\Models\KreditPjlProfit;
-use App\Models\KreditPjlTransaction;
-use App\Models\PjlProfit;
-use App\Models\PjlTransaction;
-use Carbon\Carbon;
+use App\Models\Complaint;
+use App\Models\Fund;
+use App\Models\Invoice;
+use App\Models\News;
+use App\Models\Payment;
+use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -34,130 +23,81 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request)
     {
-        // day
-        $day    = Carbon::today();
+        $user = $request->user();
+        $month = now()->month;
+        $year = now()->year;
 
-        // week
-        $week = Carbon::now()->subDays(7);
+        // ringkasan kas per dana
+        $funds = Fund::query()
+            ->get()
+            ->map(function (Fund $fund) use ($month, $year) {
+                return [
+                    "id" => $fund->id,
+                    "code" => $fund->code,
+                    "name" => $fund->name,
+                    "opening_balance" => (int) $fund->opening_balance,
+                    "in_month" => (int) $fund
+                        ->cashTransactions()
+                        ->where("type", "in")
+                        ->whereMonth("transaction_date", $month)
+                        ->whereYear("transaction_date", $year)
+                        ->sum("amount"),
+                    "out_month" => (int) $fund
+                        ->cashTransactions()
+                        ->where("type", "out")
+                        ->whereMonth("transaction_date", $month)
+                        ->whereYear("transaction_date", $year)
+                        ->sum("amount"),
+                    "balance" => $fund->balance,
+                ];
+            })
+            ->values();
 
-        // month
-        $month = Carbon::now()->month;
+        $summary = [
+            "total_units" => Unit::count(),
+            "occupied_units" => Unit::whereIn("status_huni", ["dihuni", "sewa"])->count(),
+            'total_warga' => User::role('warga')->count(),
+            "unpaid_invoices" => Invoice::where("status", "!=", "paid")->count(),
+            "unpaid_amount" => (int) Invoice::where("status", "!=", "paid")->sum("amount"),
+            "pending_payments" => Payment::where("status", "pending")->count(),
+            "open_complaints" => Complaint::where("status", "pending")->count(),
+        ];
 
-        // year
-        $year = Carbon::now()->year;
+        $news = News::where("status", "published")
+            ->latest("published_at")
+            ->take(3)
+            ->get(["id", "title", "slug", "published_at"]);
 
-        //
-        // chart sales 7 days
-        $chart_sales_week = DB::table('transactions')
-            ->addSelect(DB::raw('DATE(created_at) as date, SUM(grand_total) as grand_total'))
-            ->where('created_at', '>=', $week)
-            ->groupBy('date')
-            ->get();
+        $data = [
+            "summary" => $summary,
+            "funds" => $funds,
+            "news" => $news,
+            "isPengurus" => $user->isPengurus(),
+        ];
 
-        if (count($chart_sales_week)) {
-            foreach($chart_sales_week as $result) {
-                $sales_date[]   = $result->date;
-                $grand_total[]  = (int)$result->grand_total;
-            }
+        if ($user->isPengurus()) {
+            $data["recent_complaints"] = Complaint::with("unit:id,blok,nomor")
+                ->latest()
+                ->take(5)
+                ->get(["id", "ticket_number", "unit_id", "title", "status", "created_at"]);
+
+            $data["recent_payments"] = Payment::with("unit:id,blok,nomor")
+                ->latest()
+                ->take(5)
+                ->get(["id", "unit_id", "fund_id", "total", "status", "created_at"]);
         } else {
-            $sales_date[]   = "";
-            $grand_total[]  = "";
+            $data["my_invoices"] = Invoice::with("duesType:id,name")
+                ->where("unit_id", $user->unit_id)
+                ->where("status", "!=", "paid")
+                ->orderBy("period")
+                ->get();
+
+            $data["my_payments"] = Payment::where("unit_id", $user->unit_id)
+                ->latest()
+                ->take(5)
+                ->get(["id", "total", "method", "status", "created_at"]);
         }
 
-        // count sales today
-        $count_sales_today = Transaction::whereDate('created_at', '=',  $day)->count();
-
-        // count sales month
-        $count_sales_month = Transaction::whereMonth('created_at', $month)->whereYear('created_at', $year)->count();
-
-        // sum sales today
-        $sum_sales_today = Transaction::whereDate('created_at', '=', $day)->sum('grand_total');
-
-        // sum sales month
-        $sum_sales_month = Transaction::whereMonth('created_at', $month)->whereYear('created_at', $year)->sum('grand_total');
-
-        // sum discount today
-        $sum_sales_discount_today = Transaction::whereDate('created_at', '=', $day)->sum('discount');
-
-        // sum discount month
-        $sum_sales_discount_month = Transaction::whereMonth('created_at', $month)->whereYear('created_at', $year)->sum('discount');
-
-        // sum profits today
-        $sum_profits_today = Profit::whereDate('created_at', '=', $day)->sum('total');
-
-        // sum profits month
-        $sum_profits_month = Profit::whereMonth('created_at', $month)->whereYear('created_at', $year)->sum('total');
-
-        // sum profits month fix
-        $sum_profits_month_fix = $sum_profits_month - $sum_sales_discount_month;
-
-        // chart best selling product
-        $chart_best_products = DB::table('transaction_details')
-            ->addSelect(DB::raw('products.title as title, SUM(transaction_details.qty) as total'))
-            ->join('products', 'products.id', '=', 'transaction_details.product_id')
-            ->groupBy('transaction_details.product_id')
-            ->orderBy('total', 'DESC')
-            ->limit(5)
-            ->get();
-
-        if (count($chart_best_products)) {
-            foreach ($chart_best_products as $data) {
-                $product[] = $data->title;
-                $total[]   = (int)$data->total;
-            }
-        } else {
-            $product[]  = "";
-            $total[]    = "";
-        }
-
-        // get product limit stock
-        $products_limit_stock = Product::whereColumn('stock', '<=', 'stock_minimal')
-            ->get();
-
-        $assets = null;
-
-        $products = Product::get();
-
-        foreach($products as $product){
-            $asset = $product->buy_price * $product->stock;
-            $assets += $asset;
-        }
-
-        // sum sales all transaction month
-        $sales_all_transaction_month    = $sum_sales_month;
-
-        // sum profit transaction month
-        $profit_all_transaction_month   = $sum_profits_month_fix;
-
-        // sum cost transaction month
-        $cost_month = CostTransaction::whereMonth('created_at', $month)->whereYear('created_at', $year)->sum('grand_total');
-
-        // sum profit net month
-        $profit_net_month = $profit_all_transaction_month - $cost_month;
-
-
-        return Inertia::render('Apps/Dashboard/Index', [
-            //
-            'sales_date'            => $sales_date,
-            'grand_total'           => $grand_total,
-            'count_sales_today'     => (int) $count_sales_today,
-            'count_sales_month'     => (int) $count_sales_month,
-            'sum_sales_today'       => (int) $sum_sales_today,
-            'sum_sales_month'       => (int) $sum_sales_month,
-            'sum_profits_today'     => (int) $sum_profits_today - $sum_sales_discount_today,
-            'sum_profits_month'     => (int) $sum_profits_month_fix,
-            'product'               => $product,
-            'total'                 => $total,
-
-            'products_limit_stock'          => $products_limit_stock,
-            'sales_all_transaction_month'   => (int) $sales_all_transaction_month,
-            'profit_all_transaction_month'  => (int) $profit_all_transaction_month,
-            'cost_month'                    => (int) $cost_month,
-            'profit_net_month'              => (int) $profit_net_month,
-            'assets'                        => $assets
-        ]);
-
-
-
+        return Inertia::render("Apps/Dashboard/Index", $data);
     }
 }

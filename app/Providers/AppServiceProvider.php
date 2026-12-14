@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // Admin memiliki akses penuh terhadap seluruh ability.
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole("admin") ? true : null;
+        });
     }
 }

@@ -14,8 +14,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(RolesTableSeeder::class);
-        $this->call(PermissionsTableSeeder::class);
-        $this->call(UserTableSeeder::class);
+        $this->call(FundSeeder::class);
+        $this->call(DuesTypeSeeder::class);
+        $this->call(CashCategorySeeder::class);
+        $this->call(UnitSeeder::class);
+        $this->call(RolesSeeder::class);
+        $this->call(PermissionSeeder::class);
+        $this->call(UserSeeder::class);
+        $this->call(InvoiceSeeder::class);
+        $this->call(CashTransactionSeeder::class);
+        $this->call(ComplaintSeeder::class);
+        $this->call(NewsSeeder::class);
     }
 }

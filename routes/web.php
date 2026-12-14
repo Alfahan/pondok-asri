@@ -1,195 +1,186 @@
 <?php
 
+use App\Http\Controllers\Apps\CashCategoryController;
+use App\Http\Controllers\Apps\CashTransactionController;
+use App\Http\Controllers\Apps\ComplaintController;
+use App\Http\Controllers\Apps\DashboardController;
+use App\Http\Controllers\Apps\DuesTypeController;
+use App\Http\Controllers\Apps\FundController;
+use App\Http\Controllers\Apps\InvoiceController;
+use App\Http\Controllers\Apps\NewsCommentController;
+use App\Http\Controllers\Apps\NewsController;
+use App\Http\Controllers\Apps\PaymentController;
+use App\Http\Controllers\Apps\UnitController;
+use App\Http\Controllers\Apps\UserController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
 */
 
 // Home
 Route::get('/', function () {
-    return \Inertia\Inertia::render('Auth/Login');
+    return Inertia::render('Auth/Login');
 })->middleware('guest');
 
 // prefix "apps"
-Route::prefix('apps')->group(function() {
+Route::prefix('apps')->group(function () {
+
     // middleware "auth"
     Route::group(['middleware' => ['auth']], function () {
-        // route dashboard
-        Route::get('dashboard', App\Http\Controllers\Apps\DashboardController::class)->name('apps.dashboard');
 
-        // route permissions
-        Route::get('/permissions', \App\Http\Controllers\Apps\PermissionController::class)->name('apps.permissions.index')->middleware('permission:permissions.index');
+        /*
+        |----------------------------------------------------------------------
+        | DASHBOARD
+        |----------------------------------------------------------------------
+        */
+        Route::get('dashboard', DashboardController::class)
+            ->middleware('permission:dashboard.view')
+            ->name('apps.dashboard');
 
-        //route resource roles
-        Route::resource('/roles', \App\Http\Controllers\Apps\RoleController::class, ['as' => 'apps'])
-            ->middleware('permission:roles.index|roles.create|roles.edit|roles.delete');
+        /*
+        |----------------------------------------------------------------------
+        | MASTER DATA
+        |----------------------------------------------------------------------
+        */
+        Route::resource('units', UnitController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:units.view|units.create|units.edit|units.delete');
 
-        //route resource users
-        Route::resource('/users', \App\Http\Controllers\Apps\UserController::class, ['as' => 'apps'])
-            ->middleware('permission:users.index|users.create|users.edit|users.delete');
+        Route::resource('users', UserController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:users.view|users.create|users.edit|users.delete');
 
-        // route product import
-        Route::get('/products/import', [\App\Http\Controllers\Apps\ProductController::class, 'import'])->name('apps.products.import');
+        Route::resource('funds', FundController::class, ['as' => 'apps'])
+            ->except(['show', 'create', 'store', 'destroy'])
+            ->middleware('permission:funds.view|funds.edit');
 
-        // route product store import
-        Route::post('/products/import', [\App\Http\Controllers\Apps\ProductController::class, 'storeImport'])->name('apps.products.storeImport');
+        /*
+        |----------------------------------------------------------------------
+        | KEUANGAN
+        |----------------------------------------------------------------------
+        */
+        Route::resource('dues_types', DuesTypeController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:dues_types.view|dues_types.create|dues_types.edit|dues_types.delete');
 
-        //route report export excel
-        Route::get('/products/export', [\App\Http\Controllers\Apps\ProductController::class, 'export'])->name('apps.products.export');
+        Route::resource('invoices', InvoiceController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:invoices.view|invoices.create|invoices.edit|invoices.delete');
 
-        //route report print pdf
-        Route::get('/products/pdf', [\App\Http\Controllers\Apps\ProductController::class, 'pdf'])->name('apps.products.pdf');
+        Route::resource('cash_categories', CashCategoryController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:cash_categories.view|cash_categories.create|cash_categories.edit|cash_categories.delete');
 
-        //route resource products
-        Route::resource('/products', \App\Http\Controllers\Apps\ProductController::class, ['as' => 'apps'])
-        ->middleware('permission:products.index|products.create|products.edit|products.delete');
+        Route::resource('cash_transactions', CashTransactionController::class, ['as' => 'apps'])
+            ->except(['show'])
+            ->middleware('permission:cash_transactions.view|cash_transactions.create|cash_transactions.edit|cash_transactions.delete');
 
-        //route report export excel
-        Route::get('/suppliers/export', [\App\Http\Controllers\Apps\SupplierController::class, 'export'])->name('apps.suppliers.export');
+        Route::post('cash_transactions/{cash_transaction}/reverse', [CashTransactionController::class, 'reverse'])
+            ->middleware('permission:cash_transactions.create')
+            ->name('apps.cash_transactions.reverse');
 
-        //route report print pdf
-        Route::get('/suppliers/pdf', [\App\Http\Controllers\Apps\SupplierController::class, 'pdf'])->name('apps.suppliers.pdf');
+        Route::post('payments/{payment}/verify', [PaymentController::class, 'verify'])
+            ->middleware('permission:payments.verify')
+            ->name('apps.payments.verify');
 
-        //route resource suppliers
-        Route::resource('/suppliers', \App\Http\Controllers\Apps\SupplierController::class, ['as' => 'apps'])
-        ->middleware('permission:suppliers.index|suppliers.create|suppliers.edit|suppliers.delete');
+        Route::post('payments/{payment}/reject', [PaymentController::class, 'reject'])
+            ->middleware('permission:payments.verify')
+            ->name('apps.payments.reject');
 
-        //route report export excel
-        Route::get('/customers/export', [\App\Http\Controllers\Apps\CustomerController::class, 'export'])->name('apps.customers.export');
+        /*
+        |----------------------------------------------------------------------
+        | PEMBAYARAN (semua role; warga hanya melihat miliknya)
+        |----------------------------------------------------------------------
+        */
+        Route::get('payments', [PaymentController::class, 'index'])
+            ->middleware('permission:payments.view')
+            ->name('apps.payments.index');
 
-        //route report print pdf
-        Route::get('/customers/pdf', [\App\Http\Controllers\Apps\CustomerController::class, 'pdf'])->name('apps.customers.pdf');
+        Route::get('payments/create', [PaymentController::class, 'create'])
+            ->middleware('permission:payments.create')
+            ->name('apps.payments.create');
 
-        //route resource customers
-        Route::resource('/customers', \App\Http\Controllers\Apps\CustomerController::class, ['as' => 'apps'])
-            ->middleware('permission:customers.index|customers.create|customers.edit|customers.delete');
+        Route::post('payments', [PaymentController::class, 'store'])
+            ->middleware('permission:payments.create')
+            ->name('apps.payments.store');
 
-        // PURCHASE
-        //route transaction
-        Route::get('/purchase_transactions', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'index'])->name('apps.purchase_transactions.index');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])
+            ->middleware('permission:payments.view')
+            ->name('apps.payments.show');
 
-        //route transaction searchProduct
-        Route::post('/purchase_transactions/searchProduct', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'searchProduct'])->name('apps.purchase_transactions.searchProduct');
+        /*
+        |----------------------------------------------------------------------
+        | KELUHAN / COMPLAINTS
+        |----------------------------------------------------------------------
+        */
+        Route::get('complaints', [ComplaintController::class, 'index'])
+            ->middleware('permission:complaints.view')
+            ->name('apps.complaints.index');
 
-        //route transaction addToCart
-        Route::post('/purchase_transactions/addToCart', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'addToCart'])->name('apps.purchase_transactions.addToCart');
+        Route::get('complaints/create', [ComplaintController::class, 'create'])
+            ->middleware('permission:complaints.create')
+            ->name('apps.complaints.create');
 
-        //route transaction destroyCart
-        Route::post('/purchase_transactions/destroyCart', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'destroyCart'])->name('apps.purchase_transactions.destroyCart');
+        Route::post('complaints', [ComplaintController::class, 'store'])
+            ->middleware('permission:complaints.create')
+            ->name('apps.complaints.store');
 
-        //route transaction store
-        Route::post('/purchase_transactions/store', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'store'])->name('apps.purchase_transactions.store');
+        Route::get('complaints/{complaint}', [ComplaintController::class, 'show'])
+            ->middleware('permission:complaints.view')
+            ->name('apps.complaints.show');
 
-        //route transaction print
-        Route::get('/purchase_transactions/print', [\App\Http\Controllers\Apps\PurchaseTransactionController::class, 'print'])->name('apps.purchase_transactions.print');
+        Route::post('complaints/{complaint}/status', [ComplaintController::class, 'updateStatus'])
+            ->middleware('permission:complaints.manage')
+            ->name('apps.complaints.updateStatus');
 
-        //route report index
-        Route::get('/purchase_report', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'index'])->middleware('permission:purchase_report.index')->name('apps.purchase_report.index');
+        Route::delete('complaints/{complaint}', [ComplaintController::class, 'destroy'])
+            ->middleware('permission:complaints.manage')
+            ->name('apps.complaints.destroy');
 
-        // route report detail
-        Route::get('/purchase_report/detail_purchase/{invoice}', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'detail_invoice'])->name('apps.purchase_report.detail_invoice');
+        /*
+        |----------------------------------------------------------------------
+        | BERITA / NEWS
+        |----------------------------------------------------------------------
+        */
+        Route::get('news', [NewsController::class, 'index'])
+            ->middleware('permission:news.view')
+            ->name('apps.news.index');
 
-        //route report filter
-        Route::get('/purchase_report/filter', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'filter'])->name('apps.purchase_report.filter');
+        Route::get('news/create', [NewsController::class, 'create'])
+            ->middleware('permission:news.manage')
+            ->name('apps.news.create');
 
-        //route report invoice purchase
-        Route::get('/purchase_report/search', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'search'])->name('apps.purchase_report.search');
+        Route::post('news', [NewsController::class, 'store'])
+            ->middleware('permission:news.manage')
+            ->name('apps.news.store');
 
-        //route report export excel
-        Route::get('/purchase_report/export', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'export'])->name('apps.purchase_report.export');
+        Route::get('news/{news}/edit', [NewsController::class, 'edit'])
+            ->middleware('permission:news.manage')
+            ->name('apps.news.edit');
 
-        // //route report print pdf
-        Route::get('/purchase_report/pdf', [\App\Http\Controllers\Apps\PurchaseReportController::class, 'pdf'])->name('apps.purchase_report.pdf');
+        Route::put('news/{news}', [NewsController::class, 'update'])
+            ->middleware('permission:news.manage')
+            ->name('apps.news.update');
 
-        // COST
-        //route transaction
-        Route::get('/cost_transactions', [\App\Http\Controllers\Apps\CostOperationalController::class, 'index'])->name('apps.cost_transactions.index');
+        Route::delete('news/{news}', [NewsController::class, 'destroy'])
+            ->middleware('permission:news.manage')
+            ->name('apps.news.destroy');
 
-        //route transaction addToCart
-        Route::post('/cost_transactions/addToCart', [\App\Http\Controllers\Apps\CostOperationalController::class, 'addToCart'])->name('apps.cost_transactions.addToCart');
+        Route::get('news/{news}', [NewsController::class, 'show'])
+            ->middleware('permission:news.view')
+            ->name('apps.news.show');
 
-        //route transaction destroyCart
-        Route::post('/cost_transactions/destroyCart', [\App\Http\Controllers\Apps\CostOperationalController::class, 'destroyCart'])->name('apps.cost_transactions.destroyCart');
+        // komentar berita
+        Route::post('news/{news}/comments', [NewsCommentController::class, 'store'])
+            ->middleware('permission:news_comments.create')
+            ->name('apps.news.comments.store');
 
-        //route transaction store
-        Route::post('/cost_transactions/store', [\App\Http\Controllers\Apps\CostOperationalController::class, 'store'])->name('apps.cost_transactions.store');
-
-        //route transaction print
-        Route::get('/cost_transactions/print', [\App\Http\Controllers\Apps\CostOperationalController::class, 'print'])->name('apps.cost_transactions.print');
-
-        //route report index
-        Route::get('/cost_report', [\App\Http\Controllers\Apps\CostReportController::class, 'index'])->middleware('permission:cost_report.index')->name('apps.cost_report.index');
-
-        // route report detail
-        Route::get('/cost_report/detail_cost/{invoice}', [\App\Http\Controllers\Apps\CostReportController::class, 'detail_invoice'])->name('apps.cost_report.detail_invoice');
-
-        //route report filter
-        Route::get('/cost_report/filter', [\App\Http\Controllers\Apps\CostReportController::class, 'filter'])->name('apps.cost_report.filter');
-
-        //route report invoice cost
-        Route::get('/cost_report/search', [\App\Http\Controllers\Apps\CostReportController::class, 'search'])->name('apps.cost_report.search');
-
-        //route report export excel
-        Route::get('/cost_report/export', [\App\Http\Controllers\Apps\CostReportController::class, 'export'])->name('apps.cost_report.export');
-
-        //route report print pdf
-        Route::get('/cost_report/pdf', [\App\Http\Controllers\Apps\CostReportController::class, 'pdf'])->name('apps.cost_report.pdf');
-
-        // TRANSACTION
-
-        //route transaction
-        Route::get('/transactions', [\App\Http\Controllers\Apps\TransactionController::class, 'index'])->name('apps.transactions.index');
-
-        //route transaction searchProduct
-        Route::post('/transactions/searchProduct', [\App\Http\Controllers\Apps\TransactionController::class, 'searchProduct'])->name('apps.transactions.searchProduct');
-
-        //route transaction addToCart
-        Route::post('/transactions/addToCart', [\App\Http\Controllers\Apps\TransactionController::class, 'addToCart'])->name('apps.transactions.addToCart');
-
-        //route transaction destroyCart
-        Route::post('/transactions/destroyCart', [\App\Http\Controllers\Apps\TransactionController::class, 'destroyCart'])->name('apps.transactions.destroyCart');
-
-        //route transaction store
-        Route::post('/transactions/store', [\App\Http\Controllers\Apps\TransactionController::class, 'store'])->name('apps.transactions.store');
-
-        //route transaction print
-        Route::get('/transactions/print', [\App\Http\Controllers\Apps\TransactionController::class, 'print'])->name('apps.transactions.print');
-
-        //route sales index
-        Route::get('/sales', [\App\Http\Controllers\Apps\SaleController::class, 'index'])->middleware('permission:sales.index')->name('apps.sales.index');
-
-        // route sales detail
-        Route::get('/sales/detail_sales/{invoice}', [\App\Http\Controllers\Apps\SaleController::class, 'detail_invoice'])->name('apps.sales.detail_invoice');
-
-        //route sales filter
-        Route::get('/sales/filter', [\App\Http\Controllers\Apps\SaleController::class, 'filter'])->name('apps.sales.filter');
-
-        //route sales export excel
-        Route::get('/sales/export', [\App\Http\Controllers\Apps\SaleController::class, 'export'])->name('apps.sales.export');
-
-        // //route sales print pdf
-        Route::get('/sales/pdf', [\App\Http\Controllers\Apps\SaleController::class, 'pdf'])->name('apps.sales.pdf');
-
-        //route profits index
-        Route::get('/profits', [\App\Http\Controllers\Apps\ProfitController::class, 'index'])->middleware('permission:profits.index')->name('apps.profits.index');
-
-        // //route profits filter
-        Route::get('/profits/filter', [\App\Http\Controllers\Apps\ProfitController::class, 'filter'])->name('apps.profits.filter');
-
-        // //route profits export
-        Route::get('/profits/export', [\App\Http\Controllers\Apps\ProfitController::class, 'export'])->name('apps.profits.export');
-
-        // //route profits pdf
-        Route::get('/profits/pdf', [\App\Http\Controllers\Apps\ProfitController::class, 'pdf'])->name('apps.profits.pdf');
-
+        Route::delete('news/{news}/comments/{comment}', [NewsCommentController::class, 'destroy'])
+            ->middleware('permission:news_comments.delete')
+            ->name('apps.news.comments.destroy');
     });
 });
-

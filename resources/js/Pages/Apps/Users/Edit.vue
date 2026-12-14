@@ -1,82 +1,156 @@
 <template>
     <Head>
-        <title>Edit User - Lapakpos</title>
+        <title>Edit Pengguna - Perumahan Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">
             <div class="fade-in">
                 <div class="row">
-                    <div class="col-md-12">
+                    <div class="col-md-8">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
-                                <span class="font-weight-bold"><i class="fa fa-user"></i> EDIT USER</span>
+                                <span class="font-weight-bold"
+                                    ><i class="fa fa-user-edit me-1"></i> EDIT PENGGUNA</span
+                                >
                             </div>
                             <div class="card-body">
-
                                 <form @submit.prevent="submit">
-
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="mb-3">
-                                                <label class="fw-bold">Full Name</label>
-                                                <input class="form-control" v-model="form.name" :class="{ 'is-invalid': errors.name }" type="text" placeholder="Full Name">
-                                            </div>
-                                            <div v-if="errors.name" class="alert alert-danger">
-                                                {{ errors.name }}
+                                                <label class="fw-bold">Nama</label>
+                                                <input
+                                                    class="form-control"
+                                                    v-model="form.name"
+                                                    :class="{ 'is-invalid': errors.name }"
+                                                    type="text"
+                                                />
+                                                <div v-if="errors.name" class="invalid-feedback">
+                                                    {{ errors.name }}
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="mb-3">
-                                                <label class="fw-bold">Email Address</label>
-                                                <input class="form-control" v-model="form.email" :class="{ 'is-invalid': errors.email }" type="email" placeholder="Email Address">
-                                            </div>
-                                            <div v-if="errors.email" class="alert alert-danger">
-                                                {{ errors.email }}
+                                                <label class="fw-bold">Username</label>
+                                                <input
+                                                    class="form-control"
+                                                    v-model="form.username"
+                                                    :class="{ 'is-invalid': errors.username }"
+                                                    type="text"
+                                                />
+                                                <div
+                                                    v-if="errors.username"
+                                                    class="invalid-feedback"
+                                                >
+                                                    {{ errors.username }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
+
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="mb-3">
                                                 <label class="fw-bold">Password</label>
-                                                <input class="form-control" v-model="form.password" :class="{ 'is-invalid': errors.password }" type="password" placeholder="Password">
-                                            </div>
-                                            <div v-if="errors.password" class="alert alert-danger">
-                                                {{ errors.password }}
+                                                <input
+                                                    class="form-control"
+                                                    v-model="form.password"
+                                                    :class="{ 'is-invalid': errors.password }"
+                                                    type="password"
+                                                    placeholder="Kosongkan jika tidak diubah"
+                                                />
+                                                <div
+                                                    v-if="errors.password"
+                                                    class="invalid-feedback"
+                                                >
+                                                    {{ errors.password }}
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="mb-3">
-                                                <label class="fw-bold">Password Confirmation</label>
-                                                <input class="form-control" v-model="form.password_confirmation" type="password" placeholder="Password Confirmation">
+                                                <label class="fw-bold">Konfirmasi Password</label>
+                                                <input
+                                                    class="form-control"
+                                                    v-model="form.password_confirmation"
+                                                    type="password"
+                                                    placeholder="Ulangi password baru"
+                                                />
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="row">
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="mb-3">
-                                                <label class="fw-bold">Roles</label>
-                                                <br>
-                                                <div class="form-check form-check-inline" v-for="(role, index) in roles" :key="index">
-                                                    <input class="form-check-input" type="checkbox" v-model="form.roles" :value="role.name" :id="`check-${role.id}`">
-                                                    <label class="form-check-label" :for="`check-${role.id}`">{{ role.name }}</label>
+                                                <label class="fw-bold">Role</label>
+                                                <select
+                                                    class="form-select"
+                                                    v-model="form.role"
+                                                    :class="{ 'is-invalid': errors.role }"
+                                                >
+                                                    <option
+                                                        v-for="(label, key) in roles"
+                                                        :key="key"
+                                                        :value="key"
+                                                    >
+                                                        {{ label }}
+                                                    </option>
+                                                </select>
+                                                <div v-if="errors.role" class="invalid-feedback">
+                                                    {{ errors.role }}
                                                 </div>
                                             </div>
-                                            <div v-if="errors.roles" class="alert alert-danger">
-                                                {{ errors.roles }}
+                                        </div>
+                                        <div class="col-md-6" v-if="form.role === 'warga'">
+                                            <div class="mb-3">
+                                                <label class="fw-bold">Unit</label>
+                                                <select
+                                                    class="form-select"
+                                                    v-model.number="form.unit_id"
+                                                    :class="{ 'is-invalid': errors.unit_id }"
+                                                >
+                                                    <option :value="null">-- Pilih Unit --</option>
+                                                    <option
+                                                        v-for="unit in units"
+                                                        :key="unit.id"
+                                                        :value="unit.id"
+                                                    >
+                                                        {{ unit.label }}
+                                                    </option>
+                                                </select>
+                                                <div v-if="errors.unit_id" class="invalid-feedback">
+                                                    {{ errors.unit_id }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <button class="btn btn-primary shadow-sm rounded-sm" type="submit">UPDATE</button>
-                                            <button class="btn btn-warning shadow-sm rounded-sm ms-3" type="reset">RESET</button>
-                                        </div>
+                                    <div class="form-check mb-3">
+                                        <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            v-model="form.is_active"
+                                            id="is_active"
+                                        />
+                                        <label class="form-check-label" for="is_active"
+                                            >Akun aktif</label
+                                        >
                                     </div>
-                                </form>
 
+                                    <button
+                                        class="btn btn-primary shadow-sm rounded-sm"
+                                        type="submit"
+                                    >
+                                        UPDATE
+                                    </button>
+                                    <Link
+                                        href="/apps/users"
+                                        class="btn btn-warning shadow-sm rounded-sm ms-3"
+                                        >KEMBALI</Link
+                                    >
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -87,85 +161,58 @@
 </template>
 
 <script>
-	//import layout
-    import LayoutApp from '../../../Layouts/App.vue';
+import LayoutApp from "../../../Layouts/App.vue";
+import { Head, Link } from "@inertiajs/inertia-vue3";
+import { reactive } from "vue";
+import { Inertia } from "@inertiajs/inertia";
+import Swal from "sweetalert2";
 
-    //import Heade and Link from Inertia
-    import { Head, Link } from '@inertiajs/inertia-vue3';
+export default {
+    layout: LayoutApp,
 
-    //import reactive from vue
-    import { reactive } from 'vue';
+    components: {
+        Head,
+        Link,
+    },
 
-    //import inerita adapter
-    import { Inertia } from '@inertiajs/inertia';
+    props: {
+        errors: Object,
+        user: Object,
+        roles: Object,
+        units: Array,
+    },
 
-    //import sweet alert2
-    import Swal from 'sweetalert2';
+    setup(props) {
+        const form = reactive({
+            name: props.user.name,
+            username: props.user.username,
+            password: "",
+            password_confirmation: "",
+            role: props.user.role,
+            is_active: !!props.user.is_active,
+            unit_id: props.user.unit_id || null,
+        });
 
-    export default {
-        //layout
-        layout: LayoutApp,
-
-        //register component
-        components: {
-            Head,
-            Link
-        },
-
-        //props
-        props: {
-            errors: Object,
-            user: Object,
-            roles: Array,
-        },
-
-        //composition API
-        setup(props) {
-
-            //define form with reactive
-            const form = reactive({
-                name: props.user.name,
-                email: props.user.email,
-                password: '',
-                password_confirmation: '',
-                roles: props.user.roles.map(obj => obj.name),
+        const submit = () => {
+            Inertia.put(`/apps/users/${props.user.id}`, form, {
+                onSuccess: () => {
+                    Swal.fire({
+                        title: "Berhasil!",
+                        text: "Akun berhasil diperbarui.",
+                        icon: "success",
+                        showConfirmButton: false,
+                        timer: 1500,
+                    });
+                },
             });
+        };
 
-            //method "submit"
-            const submit = () => {
-
-                //send data to server
-                Inertia.put(`/apps/users/${props.user.id}`, {
-                    //data
-                    name: form.name,
-                    email: form.email,
-                    password: form.password,
-                    password_confirmation: form.password_confirmation,
-                    roles: form.roles
-                }, {
-                    onSuccess: () => {
-                        //show success alert
-                        Swal.fire({
-                            title: 'Success!',
-                            text: 'User updated successfully.',
-                            icon: 'success',
-                            showConfirmButton: false,
-                            timer: 2000
-                        });
-                    },
-                });
-
-            }
-
-            return {
-                form,
-                submit,
-            };
-
-        }
-    }
+        return {
+            form,
+            submit,
+        };
+    },
+};
 </script>
 
-<style>
-
-</style>
+<style></style>
