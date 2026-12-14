@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Pengguna - Perumahan Pondok Asri</title>
+        <title>Pengguna - Perumahan Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">
@@ -9,9 +9,7 @@
                     <div class="col-md-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
-                                <span class="font-weight-bold"
-                                    ><i class="fa fa-users me-1"></i> PENGGUNA</span
-                                >
+                                <span class="font-weight-bold"><i class="fa fa-users me-1"></i> PENGGUNA</span>
                             </div>
                             <div class="card-body">
                                 <div v-if="$page.props.session.success" class="alert alert-success">
@@ -23,36 +21,15 @@
 
                                 <form @submit.prevent="handleSearch">
                                     <div class="input-group mb-3">
-                                        <Link
-                                            href="/apps/users/create"
-                                            class="btn btn-primary input-group-text"
-                                        >
+                                        <Link href="/apps/users/create" class="btn btn-primary input-group-text">
                                             <i class="fa fa-plus-circle me-2"></i> NEW
                                         </Link>
-                                        <input
-                                            type="text"
-                                            v-model="search"
-                                            class="form-control"
-                                            placeholder="cari nama atau username..."
-                                        />
-                                        <select
-                                            v-model="role"
-                                            class="form-select"
-                                            style="max-width: 220px"
-                                        >
+                                        <input type="text" v-model="search" class="form-control" placeholder="cari nama atau username...">
+                                        <select v-model="role" class="form-select" style="max-width: 220px">
                                             <option value="">Semua Role</option>
-                                            <option
-                                                v-for="(label, key) in roles"
-                                                :key="key"
-                                                :value="key"
-                                            >
-                                                {{ label }}
-                                            </option>
+                                            <option v-for="(label, key) in roles" :key="key" :value="key">{{ label }}</option>
                                         </select>
-                                        <button
-                                            class="btn btn-primary input-group-text"
-                                            type="submit"
-                                        >
+                                        <button class="btn btn-primary input-group-text" type="submit">
                                             <i class="fa fa-search me-2"></i> SEARCH
                                         </button>
                                     </div>
@@ -64,6 +41,7 @@
                                             <tr>
                                                 <th scope="col">Nama</th>
                                                 <th scope="col">Username</th>
+                                                <th scope="col">No. HP</th>
                                                 <th scope="col">Role</th>
                                                 <th scope="col">Unit</th>
                                                 <th scope="col">Status</th>
@@ -74,51 +52,35 @@
                                             <tr v-for="user in users.data" :key="user.id">
                                                 <td>{{ user.name }}</td>
                                                 <td class="fw-bold">{{ user.username }}</td>
+                                                <td>{{ user.no_hp || '-' }}</td>
                                                 <td>
                                                     <span
-                                                        class="badge"
-                                                        :class="roleBadge(user.role)"
-                                                        >{{ roles[user.role] || user.role }}</span
+                                                        v-for="roleItem in user.roles"
+                                                        :key="roleItem.id"
+                                                        class="badge me-1 mb-1"
+                                                        :class="roleBadge(roleItem.name)"
                                                     >
+                                                        {{ roles[roleItem.name] || roleItem.name }}
+                                                    </span>
+                                                    <span v-if="!user.roles.length" class="text-muted">-</span>
                                                 </td>
+                                                <td>{{ user.unit ? user.unit.blok + '-' + user.unit.nomor : '-' }}</td>
                                                 <td>
-                                                    {{
-                                                        user.unit
-                                                            ? user.unit.blok + "-" + user.unit.nomor
-                                                            : "-"
-                                                    }}
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        class="badge"
-                                                        :class="
-                                                            user.is_active
-                                                                ? 'bg-success'
-                                                                : 'bg-secondary'
-                                                        "
-                                                    >
-                                                        {{ user.is_active ? "Aktif" : "Nonaktif" }}
+                                                    <span class="badge" :class="user.is_active ? 'bg-success' : 'bg-secondary'">
+                                                        {{ user.is_active ? 'Aktif' : 'Nonaktif' }}
                                                     </span>
                                                 </td>
                                                 <td class="text-center">
-                                                    <Link
-                                                        :href="`/apps/users/${user.id}/edit`"
-                                                        class="btn btn-success btn-sm me-2"
-                                                    >
+                                                    <Link :href="`/apps/users/${user.id}/edit`" class="btn btn-success btn-sm me-2">
                                                         <i class="fa fa-pencil-alt me-1"></i> EDIT
                                                     </Link>
-                                                    <button
-                                                        @click.prevent="destroy(user.id)"
-                                                        class="btn btn-danger btn-sm"
-                                                    >
+                                                    <button @click.prevent="destroy(user.id)" class="btn btn-danger btn-sm">
                                                         <i class="fa fa-trash"></i>
                                                     </button>
                                                 </td>
                                             </tr>
                                             <tr v-if="!users.data.length">
-                                                <td colspan="6" class="text-center text-muted py-3">
-                                                    Belum ada data pengguna.
-                                                </td>
+                                                <td colspan="7" class="text-center text-muted py-3">Belum ada data pengguna.</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -135,12 +97,12 @@
 </template>
 
 <script>
-import LayoutApp from "../../../Layouts/App.vue";
-import Pagination from "../../../Components/Pagination.vue";
-import { Head, Link } from "@inertiajs/inertia-vue3";
-import { ref } from "vue";
-import { Inertia } from "@inertiajs/inertia";
-import Swal from "sweetalert2";
+import LayoutApp from '../../../Layouts/App.vue'
+import Pagination from '../../../Components/Pagination.vue'
+import { Head, Link } from '@inertiajs/inertia-vue3'
+import { ref } from 'vue'
+import { Inertia } from '@inertiajs/inertia'
+import Swal from 'sweetalert2'
 
 export default {
     layout: LayoutApp,
@@ -158,54 +120,52 @@ export default {
     },
 
     setup() {
-        const params = new URL(document.location).searchParams;
-        const search = ref(params.get("q") || "");
-        const role = ref(params.get("role") || "");
+        const params = new URL(document.location).searchParams
+        const search = ref(params.get('q') || '')
+        const role = ref(params.get('role') || '')
 
         const handleSearch = () => {
-            Inertia.get("/apps/users", {
+            Inertia.get('/apps/users', {
                 q: search.value,
                 role: role.value,
-            });
-        };
+            })
+        }
 
         const destroy = (id) => {
             Swal.fire({
-                title: "Hapus akun ini?",
-                text: "Akun yang dihapus tidak dapat dikembalikan.",
-                icon: "warning",
+                title: 'Hapus akun ini?',
+                text: 'Akun yang dihapus tidak dapat dikembalikan.',
+                icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Ya, hapus!",
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, hapus!',
             }).then((result) => {
                 if (result.isConfirmed) {
-                    Inertia.delete(`/apps/users/${id}`);
+                    Inertia.delete(`/apps/users/${id}`)
                 }
-            });
-        };
+            })
+        }
 
         return {
             search,
             role,
             handleSearch,
             destroy,
-        };
+        }
     },
 
     methods: {
         roleBadge(role) {
-            return (
-                {
-                    admin: "bg-dark",
-                    bendahara_lingkungan: "bg-primary",
-                    bendahara_dkm: "bg-info",
-                    warga: "bg-secondary",
-                }[role] || "bg-secondary"
-            );
+            return {
+                admin: 'bg-dark',
+                bendahara_lingkungan: 'bg-primary',
+                bendahara_dkm: 'bg-info',
+                warga: 'bg-secondary',
+            }[role] || 'bg-secondary'
         },
     },
-};
+}
 </script>
 
 <style>

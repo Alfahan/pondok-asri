@@ -13,15 +13,15 @@ createInertiaApp({
                 methods: {
                     //cek role user
                     hasRole: function (roles) {
-                        const role = this.$page.props.auth?.user?.role;
+                        const userRoles = this.$page.props.auth?.roles || [];
 
-                        if (!role) return false;
+                        if (!userRoles.length) return false;
 
-                        if (Array.isArray(roles)) {
-                            return roles.includes(role);
-                        }
+                        const list = Array.isArray(roles) ? roles : [roles];
 
-                        return roles === role;
+                        return list.some(function (role) {
+                            return userRoles.includes(role);
+                        });
                     },
 
                     //cek permission user (admin memiliki semua permission)
@@ -37,7 +37,9 @@ createInertiaApp({
 
                     //apakah user admin
                     isAdmin: function () {
-                        return this.$page.props.auth?.user?.role === "admin";
+                        const roles = this.$page.props.auth?.roles || [];
+
+                        return roles.includes("admin");
                     },
 
                     // format price

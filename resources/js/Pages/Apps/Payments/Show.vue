@@ -86,7 +86,7 @@
                                     </table>
                                 </div>
 
-                                <div class="mt-3 d-flex justify-content-between" v-if="$page.props.auth.user.role !== 'warga' && payment.status === 'pending'">
+                                <div class="mt-3 d-flex justify-content-between" v-if="hasPermission('payments.verify') && payment.status === 'pending'">
                                     <Link href="/apps/payments" class="btn btn-warning shadow-sm rounded-sm">KEMBALI</Link>
                                     <div>
                                         <button class="btn btn-danger shadow-sm rounded-sm me-2" type="button" @click="reject">TOLAK</button>

@@ -70,8 +70,9 @@
 
                                     <div class="mb-3">
                                         <label class="fw-bold">Bukti (opsional)</label>
-                                        <input class="form-control" type="file" accept="image/*,application/pdf" @change="onFile">
-                                        <div class="form-text">JPG/PNG/PDF, maksimal 2 MB.</div>
+                                        <input class="form-control" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" @change="onFile">
+                                        <div class="form-text">JPG/PNG, maksimal 1 MB.</div>
+                                        <div v-if="errors.proof" class="text-danger small mt-1">{{ errors.proof }}</div>
                                     </div>
 
                                     <button class="btn btn-primary shadow-sm rounded-sm" type="submit">SIMPAN</button>
@@ -92,6 +93,7 @@ import { Head, Link } from '@inertiajs/inertia-vue3'
 import { reactive, computed } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
 import Swal from 'sweetalert2'
+import { validateImageFile } from '../../../utils/validateImage'
 
 export default {
     layout: LayoutApp,
@@ -123,7 +125,15 @@ export default {
         )
 
         const onFile = (event) => {
-            form.proof = event.target.files[0] || null
+            const file = event.target.files[0] || null
+
+            if (file && !validateImageFile(file)) {
+                event.target.value = ''
+                form.proof = null
+                return
+            }
+
+            form.proof = file
         }
 
         const submit = () => {

@@ -18,11 +18,16 @@ class UnitController extends Controller
     public function index()
     {
         $units = Unit::query()
+            ->with(['users:id,unit_id,name,username,no_hp'])
             ->when(request()->q, function ($query, $q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('blok', 'like', "%{$q}%")
                         ->orWhere('nomor', 'like', "%{$q}%")
-                        ->orWhere('nama_penghuni', 'like', "%{$q}%");
+                        ->orWhereHas('users', function ($userQuery) use ($q) {
+                            $userQuery->where('name', 'like', "%{$q}%")
+                                ->orWhere('username', 'like', "%{$q}%")
+                                ->orWhere('no_hp', 'like', "%{$q}%");
+                        });
                 });
             })
             ->orderBy('blok')
@@ -67,16 +72,12 @@ class UnitController extends Controller
                 'max:10',
                 Rule::unique('units')->where(fn ($query) => $query->where('blok', $request->blok)),
             ],
-            'nama_penghuni' => 'nullable|string|max:255',
-            'no_hp' => 'nullable|string|max:20',
             'status_huni' => ['required', Rule::in(array_keys(config('perumahan.unit_status')))],
         ]);
 
         Unit::create([
             'blok' => $request->blok,
             'nomor' => $request->nomor,
-            'nama_penghuni' => $request->nama_penghuni,
-            'no_hp' => $request->no_hp,
             'status_huni' => $request->status_huni,
         ]);
 
@@ -116,16 +117,12 @@ class UnitController extends Controller
                     ->where(fn ($query) => $query->where('blok', $request->blok))
                     ->ignore($unit->id),
             ],
-            'nama_penghuni' => 'nullable|string|max:255',
-            'no_hp' => 'nullable|string|max:20',
             'status_huni' => ['required', Rule::in(array_keys(config('perumahan.unit_status')))],
         ]);
 
         $unit->update([
             'blok' => $request->blok,
             'nomor' => $request->nomor,
-            'nama_penghuni' => $request->nama_penghuni,
-            'no_hp' => $request->no_hp,
             'status_huni' => $request->status_huni,
         ]);
 

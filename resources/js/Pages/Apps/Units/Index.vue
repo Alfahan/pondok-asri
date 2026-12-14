@@ -24,7 +24,7 @@
                                         <Link href="/apps/units/create" class="btn btn-primary input-group-text">
                                             <i class="fa fa-plus-circle me-2"></i> NEW
                                         </Link>
-                                        <input type="text" v-model="search" class="form-control" placeholder="cari blok, nomor, atau nama penghuni...">
+                                        <input type="text" v-model="search" class="form-control" placeholder="cari blok, nomor, nama/username penghuni, atau no. HP...">
                                         <button class="btn btn-primary input-group-text" type="submit">
                                             <i class="fa fa-search me-2"></i> SEARCH
                                         </button>
@@ -39,6 +39,7 @@
                                                 <th scope="col">Blok</th>
                                                 <th scope="col">Nomor</th>
                                                 <th scope="col">Penghuni</th>
+                                                <th scope="col">Akun</th>
                                                 <th scope="col">No. HP</th>
                                                 <th scope="col">Status</th>
                                                 <th scope="col" style="width: 18%">Actions</th>
@@ -49,8 +50,22 @@
                                                 <td class="fw-bold">{{ unit.label }}</td>
                                                 <td>{{ unit.blok }}</td>
                                                 <td>{{ unit.nomor }}</td>
-                                                <td>{{ unit.nama_penghuni || '-' }}</td>
-                                                <td>{{ unit.no_hp || '-' }}</td>
+                                                <td>
+                                                    <div v-for="account in unit.users" :key="account.id" class="fw-semibold">{{ account.name }}</div>
+                                                    <span v-if="!unit.users.length" class="text-muted">-</span>
+                                                </td>
+                                                <td>
+                                                    <div v-for="account in unit.users" :key="`akun-${account.id}`">
+                                                        <Link :href="`/apps/users/${account.id}/edit`" class="text-brand fw-semibold">
+                                                            {{ account.username }}
+                                                        </Link>
+                                                    </div>
+                                                    <span v-if="!unit.users.length" class="text-muted">-</span>
+                                                </td>
+                                                <td>
+                                                    <div v-for="account in unit.users" :key="`hp-${account.id}`">{{ account.no_hp || '-' }}</div>
+                                                    <span v-if="!unit.users.length" class="text-muted">-</span>
+                                                </td>
                                                 <td>
                                                     <span class="badge" :class="statusBadge(unit.status_huni)">
                                                         {{ statuses[unit.status_huni] || unit.status_huni }}
@@ -66,7 +81,7 @@
                                                 </td>
                                             </tr>
                                             <tr v-if="!units.data.length">
-                                                <td colspan="7" class="text-center text-muted py-3">Belum ada data unit.</td>
+                                                <td colspan="8" class="text-center text-muted py-3">Belum ada data unit.</td>
                                             </tr>
                                         </tbody>
                                     </table>

@@ -23,7 +23,7 @@ class PaymentController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $isWarga = $user->hasRole('warga');
+        $isWarga = ! $user->isPengurus();
 
         $payments = Payment::query()
             ->with(['unit', 'fund'])
@@ -109,7 +109,7 @@ class PaymentController extends Controller
         $this->validate($request, [
             'fund_id' => 'required|exists:funds,id',
             'method' => ['required', Rule::in(array_keys(config('perumahan.payment_methods')))],
-            'proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'proof' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
             'items' => 'required|array|min:1',
             'items.*.invoice_id' => 'required|exists:invoices,id',
             'items.*.amount' => 'required|numeric|min:1',
@@ -181,7 +181,7 @@ class PaymentController extends Controller
     {
         $user = $request->user();
 
-        if ($user->hasRole('warga') && $payment->unit_id !== $user->unit_id) {
+        if (! $user->isPengurus() && $payment->unit_id !== $user->unit_id) {
             abort(403);
         }
 

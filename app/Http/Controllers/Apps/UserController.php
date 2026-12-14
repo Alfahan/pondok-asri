@@ -69,24 +69,26 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'username' => 'required|string|max:50|unique:users,username',
             'password' => 'required|confirmed|min:6',
-            'role' => ['required', Rule::in(array_keys(config('perumahan.roles')))],
+            'no_hp' => 'nullable|string|max:20',
+            'roles' => 'required|array|min:1',
+            'roles.*' => ['string', Rule::in(array_keys(config('perumahan.roles')))],
             'is_active' => 'boolean',
             'unit_id' => [
                 'nullable',
                 'exists:units,id',
-                Rule::unique('users', 'unit_id'),
             ],
         ]);
 
         $user = User::create([
-            'unit_id' => $request->role === 'warga' ? $request->unit_id : null,
+            'unit_id' => $request->unit_id,
             'name' => $request->name,
+            'no_hp' => $request->no_hp,
             'username' => $request->username,
             'password' => Hash::make($request->password),
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        $user->assignRole($request->role);
+        $user->assignRole($request->roles);
 
         return redirect()->route('apps.users.index')->with('success', 'Akun berhasil ditambahkan.');
     }
@@ -121,18 +123,20 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'username' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
             'password' => 'nullable|confirmed|min:6',
-            'role' => ['required', Rule::in(array_keys(config('perumahan.roles')))],
+            'no_hp' => 'nullable|string|max:20',
+            'roles' => 'required|array|min:1',
+            'roles.*' => ['string', Rule::in(array_keys(config('perumahan.roles')))],
             'is_active' => 'boolean',
             'unit_id' => [
                 'nullable',
                 'exists:units,id',
-                Rule::unique('users', 'unit_id')->ignore($user->id),
             ],
         ]);
 
         $data = [
-            'unit_id' => $request->role === 'warga' ? $request->unit_id : null,
+            'unit_id' => $request->unit_id,
             'name' => $request->name,
+            'no_hp' => $request->no_hp,
             'username' => $request->username,
             'is_active' => $request->boolean('is_active'),
         ];
@@ -142,7 +146,7 @@ class UserController extends Controller
         }
 
         $user->update($data);
-        $user->syncRoles([$request->role]);
+        $user->syncRoles($request->roles);
 
         return redirect()->route('apps.users.index')->with('success', 'Akun berhasil diperbarui.');
     }

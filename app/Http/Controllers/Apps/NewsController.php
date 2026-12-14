@@ -72,7 +72,7 @@ class NewsController extends Controller
             'content' => 'required|string',
             'status' => ['required', Rule::in(array_keys(config('perumahan.news_status')))],
             'allow_comments' => 'boolean',
-            'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
         ]);
 
         $coverPath = $request->file('cover') ? $request->file('cover')->store('news', 'public') : null;
@@ -119,7 +119,7 @@ class NewsController extends Controller
             'content' => 'required|string',
             'status' => ['required', Rule::in(array_keys(config('perumahan.news_status')))],
             'allow_comments' => 'boolean',
-            'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
         ]);
 
         $coverPath = $news->cover_path;

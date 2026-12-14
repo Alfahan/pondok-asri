@@ -17,8 +17,6 @@ class Unit extends Model
     protected $fillable = [
         'blok',
         'nomor',
-        'nama_penghuni',
-        'no_hp',
         'status_huni',
     ];
 
@@ -27,7 +25,7 @@ class Unit extends Model
      *
      * @var array<int, string>
      */
-    protected $appends = ['label'];
+    protected $appends = ['label', 'nama_penghuni', 'no_hp'];
 
     /**
      * Akun yang terhubung ke unit ini.
@@ -35,6 +33,14 @@ class Unit extends Model
     public function user()
     {
         return $this->hasOne(User::class);
+    }
+
+    /**
+     * Semua akun yang terhubung ke unit ini.
+     */
+    public function users()
+    {
+        return $this->hasMany(User::class);
     }
 
     /**
@@ -59,6 +65,31 @@ class Unit extends Model
     public function complaints()
     {
         return $this->hasMany(Complaint::class);
+    }
+
+    /**
+     * Nama penghuni diambil dari akun yang terhubung ke unit.
+     * (kompatibilitas untuk tampilan lama)
+     */
+    public function getNamaPenghuniAttribute(): ?string
+    {
+        if ($this->relationLoaded('users')) {
+            return $this->users->first()->name ?? null;
+        }
+
+        return $this->relationLoaded('user') && $this->user ? $this->user->name : null;
+    }
+
+    /**
+     * Nomor HP penghuni diambil dari akun yang terhubung ke unit.
+     */
+    public function getNoHpAttribute(): ?string
+    {
+        if ($this->relationLoaded('users')) {
+            return $this->users->first()->no_hp ?? null;
+        }
+
+        return $this->relationLoaded('user') && $this->user ? $this->user->no_hp : null;
     }
 
     /**

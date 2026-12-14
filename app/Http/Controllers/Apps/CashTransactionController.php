@@ -73,7 +73,7 @@ class CashTransactionController extends Controller
             'amount' => 'required|numeric|min:1',
             'transaction_date' => 'required|date',
             'description' => 'nullable|string|max:255',
-            'proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'proof' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
         ]);
 
         $proofPath = $request->file('proof') ? $request->file('proof')->store('cash', 'public') : null;

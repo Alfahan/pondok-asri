@@ -31,8 +31,8 @@
 
                                     <div class="mb-3">
                                         <label class="fw-bold">Lampiran (opsional)</label>
-                                        <input class="form-control" type="file" accept="image/*" multiple @change="onFiles">
-                                        <div class="form-text">Maksimal 5 foto JPG/PNG, masing-masing 2 MB.</div>
+                                        <input class="form-control" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple @change="onFiles">
+                                        <div class="form-text">Maksimal 5 foto JPG/PNG, masing-masing 1 MB.</div>
                                         <div v-if="errors.attachments" class="text-danger small mt-1">{{ errors.attachments }}</div>
                                     </div>
 
@@ -54,6 +54,7 @@ import { Head, Link } from '@inertiajs/inertia-vue3'
 import { reactive } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
 import Swal from 'sweetalert2'
+import { validateImageFile } from '../../../utils/validateImage'
 
 export default {
     layout: LayoutApp,
@@ -76,7 +77,29 @@ export default {
         })
 
         const onFiles = (event) => {
-            form.attachments = Array.from(event.target.files || [])
+            const files = Array.from(event.target.files || [])
+
+            if (files.length > 5) {
+                Swal.fire({
+                    title: 'Terlalu banyak file',
+                    text: 'Maksimal 5 lampiran.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK',
+                })
+                event.target.value = ''
+                form.attachments = []
+                return
+            }
+
+            for (const file of files) {
+                if (!validateImageFile(file)) {
+                    event.target.value = ''
+                    form.attachments = []
+                    return
+                }
+            }
+
+            form.attachments = files
         }
 
         const submit = () => {

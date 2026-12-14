@@ -17,8 +17,6 @@ return new class extends Migration
             $table->id();
             $table->string('blok');
             $table->string('nomor');
-            $table->string('nama_penghuni')->nullable();
-            $table->string('no_hp')->nullable();
             $table->string('status_huni')->default('kosong');
             $table->timestamps();
 

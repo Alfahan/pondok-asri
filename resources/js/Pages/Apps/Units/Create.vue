@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Tambah Unit - Perumahan Pondok Asri</title>
+        <title>Tambah Unit - Perumahan Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">
@@ -30,29 +30,16 @@
                                         </div>
                                     </div>
 
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="fw-bold">Nama Penghuni</label>
-                                                <input class="form-control" v-model="form.nama_penghuni" :class="{ 'is-invalid': errors.nama_penghuni }" type="text" placeholder="Nama penghuni (opsional)">
-                                                <div v-if="errors.nama_penghuni" class="invalid-feedback">{{ errors.nama_penghuni }}</div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="fw-bold">No. HP</label>
-                                                <input class="form-control" v-model="form.no_hp" :class="{ 'is-invalid': errors.no_hp }" type="text" placeholder="08xxxxxxxxxx (opsional)">
-                                                <div v-if="errors.no_hp" class="invalid-feedback">{{ errors.no_hp }}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-
                                     <div class="mb-3">
                                         <label class="fw-bold">Status Huni</label>
                                         <select class="form-select" v-model="form.status_huni" :class="{ 'is-invalid': errors.status_huni }">
                                             <option v-for="(label, key) in statuses" :key="key" :value="key">{{ label }}</option>
                                         </select>
                                         <div v-if="errors.status_huni" class="invalid-feedback">{{ errors.status_huni }}</div>
+                                    </div>
+
+                                    <div class="alert alert-info small">
+                                        Data penghuni dan nomor HP dikelola melalui menu <strong>Pengguna</strong>.
                                     </div>
 
                                     <button class="btn btn-primary shadow-sm rounded-sm" type="submit">SAVE</button>
@@ -91,8 +78,6 @@ export default {
         const form = reactive({
             blok: '',
             nomor: '',
-            nama_penghuni: '',
-            no_hp: '',
             status_huni: 'dihuni',
         })
 

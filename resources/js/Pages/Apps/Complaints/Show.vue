@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="col-12 mt-3" v-if="$page.props.auth.user.role !== 'warga'">
+                    <div class="col-12 mt-3" v-if="hasPermission('complaints.manage')">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
                                 <span class="font-weight-bold"><i class="fa fa-edit me-1"></i> UBAH STATUS</span>

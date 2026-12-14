@@ -20,7 +20,7 @@ class ComplaintController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $isWarga = $user->hasRole('warga');
+        $isWarga = ! $user->isPengurus();
 
         $complaints = Complaint::query()
             ->with(['unit', 'user:id,name'])
@@ -85,7 +85,7 @@ class ComplaintController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'attachments' => 'nullable|array|max:5',
-            'attachments.*' => 'image|mimes:jpg,jpeg,png|max:2048',
+            'attachments.*' => 'image|mimes:jpg,jpeg,png|max:1024',
         ]);
 
         $complaint = Complaint::create([
@@ -129,7 +129,7 @@ class ComplaintController extends Controller
     {
         $user = $request->user();
 
-        if ($user->hasRole('warga') && $complaint->user_id !== $user->id) {
+        if (! $user->isPengurus() && $complaint->user_id !== $user->id) {
             abort(403);
         }
 

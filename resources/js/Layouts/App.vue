@@ -97,9 +97,11 @@ export default {
                 warga: 'Warga',
             }
 
-            const role = this.user ? this.user.role : null
+            const roles = (this.$page.props.auth && this.$page.props.auth.roles) || []
 
-            return labels[role] || 'Pengguna'
+            if (!roles.length) return 'Pengguna'
+
+            return roles.map((role) => labels[role] || role).join(' · ')
         },
 
         avatarUrl() {

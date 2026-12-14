@@ -38,7 +38,9 @@
                                         <div class="col-md-6">
                                             <div class="mb-3">
                                                 <label class="fw-bold">Cover (opsional)</label>
-                                                <input class="form-control" type="file" accept="image/*" @change="onFile">
+                                                <input class="form-control" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" @change="onFile">
+                                                                <div class="form-text">JPG/PNG, maksimal 1 MB.</div>
+                                                                <div v-if="errors.cover" class="text-danger small mt-1">{{ errors.cover }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -66,6 +68,7 @@ import { Head, Link } from '@inertiajs/inertia-vue3'
 import { reactive } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
 import Swal from 'sweetalert2'
+import { validateImageFile } from '../../../utils/validateImage'
 
 export default {
     layout: LayoutApp,
@@ -90,7 +93,15 @@ export default {
         })
 
         const onFile = (event) => {
-            form.cover = event.target.files[0] || null
+            const file = event.target.files[0] || null
+
+            if (file && !validateImageFile(file)) {
+                event.target.value = ''
+                form.cover = null
+                return
+            }
+
+            form.cover = file
         }
 
         const submit = () => {
