@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Tambah Unit - Perumahan Asri</title>
+        <title>Tambah Unit - Perumahan Pondok Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">

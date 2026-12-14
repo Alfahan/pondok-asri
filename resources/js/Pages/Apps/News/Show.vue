@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>{{ news.title }} - Perumahan Asri</title>
+        <title>{{ news.title }} - Perumahan Pondok Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">

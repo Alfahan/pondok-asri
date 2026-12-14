@@ -7,7 +7,7 @@
             <slot />
 
             <p class="auth-footer">
-                &copy; {{ year }} Perumahan Asri &middot; Sistem Informasi Warga
+                &copy; {{ year }} Perumahan Pondok Asri &middot; Sistem Informasi Warga
             </p>
         </div>
     </div>

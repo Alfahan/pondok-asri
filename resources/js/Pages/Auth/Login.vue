@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Masuk - Perumahan Asri</title>
+        <title>Masuk - Perumahan Pondok Asri</title>
     </Head>
 
     <div class="auth-card">
@@ -13,7 +13,7 @@
                 </svg>
             </div>
             <div>
-                <div class="auth-title">Perumahan Asri</div>
+                <div class="auth-title">Perumahan Pondok Asri</div>
                 <div class="auth-sub">Sistem Informasi Warga</div>
             </div>
         </div>

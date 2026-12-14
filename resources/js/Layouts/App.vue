@@ -11,7 +11,7 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <span class="brand-name">Perumahan Asri</span>
+                    <span class="brand-name">Perumahan Pondok Asri</span>
                     <span class="brand-sub">Warga &amp; Keuangan</span>
                 </div>
                 <button
@@ -56,7 +56,7 @@
 
             <footer class="app-footer">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
-                    <span>&copy; {{ year }} Perumahan Asri</span>
+                    <span>&copy; {{ year }} Perumahan Pondok Asri</span>
                     <span>Sistem Informasi Warga</span>
                 </div>
             </footer>

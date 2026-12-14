@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Catat Transaksi Kas - Perumahan Asri</title>
+        <title>Catat Transaksi Kas - Perumahan Pondok Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">

@@ -12,8 +12,8 @@ use App\Http\Controllers\Apps\NewsController;
 use App\Http\Controllers\Apps\PaymentController;
 use App\Http\Controllers\Apps\UnitController;
 use App\Http\Controllers\Apps\UserController;
+use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,10 +21,9 @@ use Inertia\Inertia;
 |--------------------------------------------------------------------------
 */
 
-// Home
-Route::get('/', function () {
-    return Inertia::render('Auth/Login');
-})->middleware('guest');
+// Landing page publik (berita)
+Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/berita/{news:slug}', [LandingController::class, 'show'])->name('landing.news.show');
 
 // prefix "apps"
 Route::prefix('apps')->group(function () {

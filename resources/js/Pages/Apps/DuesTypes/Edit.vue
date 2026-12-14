@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Edit Jenis Iuran - Perumahan Asri</title>
+        <title>Edit Jenis Iuran - Perumahan Pondok Asri</title>
     </Head>
     <main class="c-main">
         <div class="container-fluid">

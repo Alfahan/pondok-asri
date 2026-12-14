@@ -136,7 +136,7 @@ export default {
 
             return found
                 ? { crumb: found[1], title: found[2] }
-                : { crumb: 'Perumahan Asri', title: 'Dashboard' }
+                : { crumb: 'Perumahan Pondok Asri', title: 'Dashboard' }
         },
     },
 
