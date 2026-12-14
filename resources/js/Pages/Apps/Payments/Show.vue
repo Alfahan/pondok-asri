@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="fade-in">
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple mb-4">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="font-weight-bold"><i class="fa fa-receipt me-1"></i> DETAIL PEMBAYARAN</span>

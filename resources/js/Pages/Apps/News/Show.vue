@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="fade-in">
                 <div class="row justify-content-center">
-                    <div class="col-md-8">
+                    <div class="col-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple mb-4">
                             <img v-if="news.cover_path" :src="`/storage/${news.cover_path}`" class="card-img-top" style="max-height: 320px; object-fit: cover;">
                             <div class="card-body">

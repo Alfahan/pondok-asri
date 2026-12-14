@@ -9,7 +9,7 @@
                     <div class="col-md-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
-                                <span class="font-weight-bold"><i class="fa fa-grid me-1"></i> KATEGORI KAS</span>
+                                <span class="font-weight-bold"><i class="fa fa-th me-1"></i> KATEGORI KAS</span>
                             </div>
                             <div class="card-body">
                                 <div v-if="$page.props.session.success" class="alert alert-success">

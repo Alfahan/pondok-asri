@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="fade-in">
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
                                 <span class="font-weight-bold"><i class="fa fa-pencil-square me-1"></i> EDIT BERITA</span>

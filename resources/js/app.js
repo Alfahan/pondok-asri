@@ -2,6 +2,7 @@ import { createApp, h } from "vue";
 import { createInertiaApp } from "@inertiajs/inertia-vue3";
 
 import { InertiaProgress } from "@inertiajs/progress";
+import "sweetalert2/dist/sweetalert2.min.css";
 
 createInertiaApp({
     resolve: (name) => require(`./Pages/${name}`),

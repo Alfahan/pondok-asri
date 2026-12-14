@@ -1,19 +1,24 @@
 <template>
-    <div class="c-app flex-row align-items-center">
-        <div class="container">
-            <div class="row justify-content-center">
-                <slot />
-            </div>
+    <div class="auth-page">
+        <div class="auth-orb auth-orb-1"></div>
+        <div class="auth-orb auth-orb-2"></div>
+
+        <div class="auth-wrap">
+            <slot />
+
+            <p class="auth-footer">
+                &copy; {{ year }} Perumahan Asri &middot; Sistem Informasi Warga
+            </p>
         </div>
     </div>
 </template>
 
 <script>
-    export default {
-
-    }
+export default {
+    computed: {
+        year() {
+            return new Date().getFullYear()
+        },
+    },
+}
 </script>
-
-<style>
-
-</style>

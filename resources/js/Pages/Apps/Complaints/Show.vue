@@ -6,7 +6,7 @@
         <div class="container-fluid">
             <div class="fade-in">
                 <div class="row">
-                    <div class="col-md-8">
+                    <div class="col-12">
                         <div class="card border-0 rounded-3 shadow border-top-purple mb-4">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="font-weight-bold"><i class="fa fa-comment me-1"></i> {{ complaint.ticket_number }}</span>
@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4" v-if="$page.props.auth.user.role !== 'warga'">
+                    <div class="col-12 mt-3" v-if="$page.props.auth.user.role !== 'warga'">
                         <div class="card border-0 rounded-3 shadow border-top-purple">
                             <div class="card-header">
                                 <span class="font-weight-bold"><i class="fa fa-edit me-1"></i> UBAH STATUS</span>
