@@ -3,7 +3,8 @@
         <title>{{ news.title }} - Perumahan Pondok Asri</title>
     </Head>
 
-    <div class="mb-3">
+    <div class="article-wrap">
+        <div class="mb-3">
         <Link href="/" class="public-back">
             <i class="fa fa-arrow-left me-1"></i> Kembali ke beranda
         </Link>
@@ -31,6 +32,7 @@
             </div>
         </div>
     </article>
+    </div>
 </template>
 
 <script>
